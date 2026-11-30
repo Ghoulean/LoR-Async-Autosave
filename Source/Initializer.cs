@@ -8,26 +8,26 @@ namespace AsyncAutosave
     {
         public const string HarmonyId = "ghoulean.asyncautosave";
 
+        private static readonly TimeSpan QuitGameWaitTimeout = TimeSpan.FromSeconds(30);
+
         public override void OnInitializeMod()
         {
-            try
-            {
-                SaveWriter.CleanupStaleTempFiles();
-                new Harmony(HarmonyId).PatchAll(typeof(Initializer).Assembly);
-                SaveStatusOverlay.EnsureCreated();
-                Application.quitting += OnQuitting;
-                Debug.Log(SaveWriter.LogPrefix + "Loaded. Autosaves are written on a background thread.");
-            }
-            catch (Exception e)
-            {
-                Debug.LogError(SaveWriter.LogPrefix + "Failed to initialize; saves stay synchronous (vanilla). " + e);
-            }
+            Result.Try(Initialize)
+                .Inspect(_ => Debug.Log(SaveWriter.LogPrefix + "Loaded. Autosaves are written on a background thread."))
+                .InspectErr(e => Debug.LogError(SaveWriter.LogPrefix + "Failed to initialize; saves stay synchronous (vanilla). " + e));
         }
 
-        // Any in-progress autosaves get 30 seconds before it's aborted
+        private static void Initialize()
+        {
+            SaveWriter.CleanupStaleTempFiles();
+            new Harmony(HarmonyId).PatchAll(typeof(Initializer).Assembly);
+            SaveStatusOverlay.EnsureCreated();
+            Application.quitting += OnQuitting;
+        }
+
         private static void OnQuitting()
         {
-            SaveWriter.WaitForIdle(TimeSpan.FromSeconds(30));
+            SaveWriter.WaitForIdle(QuitGameWaitTimeout);
         }
     }
 }
