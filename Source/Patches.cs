@@ -11,18 +11,24 @@ namespace AsyncAutosave
         [HarmonyPatch(typeof(PlatformCore_steam), nameof(PlatformCore_steam.SavePlayData))]
         [HarmonyPrefix]
         [HarmonyPriority(Priority.Last)]
-        private static bool Steam_SavePlayData(int slot, SaveData savedata, Action<bool> callback)
+        private static bool Steam_SavePlayData(int slot, SaveData savedata, Action<bool> callback, bool __runOriginal)
         {
-            SnapshotAndEnqueue(slot, savedata, callback);
+            if (__runOriginal)
+            {
+                SnapshotAndEnqueue(slot, savedata, callback);
+            }
             return false;
         }
 
         [HarmonyPatch(typeof(PlatformCore_default), nameof(PlatformCore_default.SavePlayData))]
         [HarmonyPrefix]
         [HarmonyPriority(Priority.Last)]
-        private static bool Default_SavePlayData(int slot, SaveData savedata, Action<bool> callback)
+        private static bool Default_SavePlayData(int slot, SaveData savedata, Action<bool> callback, bool __runOriginal)
         {
-            SnapshotAndEnqueue(slot, savedata, callback);
+            if (__runOriginal)
+            {
+                SnapshotAndEnqueue(slot, savedata, callback);
+            }
             return false;
         }
 

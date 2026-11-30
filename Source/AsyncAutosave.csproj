@@ -1,18 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Must be a .NET Framework target: the game's Mono has no netstandard.dll facade, so a netstandard
-         build fails with ReflectionTypeLoadException when the mod loader calls GetTypes(). -->
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>AsyncAutosave</AssemblyName>
     <RootNamespace>AsyncAutosave</RootNamespace>
     <LangVersion>latest</LangVersion>
     <OutputPath>..\Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <!-- Copies 0Harmony.dll from the Lib.Harmony package into Assemblies\ so the mod ships its own Harmony. -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <!-- Override on the command line if the game lives elsewhere: -p:GameDir="D:\...\Library Of Ruina" -->
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Library Of Ruina</GameDir>
     <ManagedDir>$(GameDir)\LibraryOfRuina_Data\Managed</ManagedDir>
   </PropertyGroup>
@@ -37,6 +33,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+    <PackageReference Include="HarmonyX" Version="2.9.0" />
   </ItemGroup>
+
+  <Target Name="DropUnusedCecilAssemblies" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'Mono.Cecil.Mdb' Or '%(Filename)' == 'Mono.Cecil.Pdb' Or '%(Filename)' == 'Mono.Cecil.Rocks'" />
+    </ItemGroup>
+  </Target>
 </Project>
